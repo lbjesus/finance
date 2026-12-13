@@ -124,11 +124,23 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-top:8px}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mute)}
 .pill.r{color:var(--out)}.pill.g{color:var(--in)}
+.bank{position:relative;overflow:hidden;border-radius:22px;padding:20px 20px 18px;margin:12px 0 12px;background:linear-gradient(135deg,#2f5fd0 0%,#4a7cf0 45%,#7b5cf0 100%);color:#fff;box-shadow:0 10px 30px rgba(47,95,208,.35)}
+.bank:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.09)}
+.bank .lbl{font-size:13px;opacity:.85}
+.bank .big{font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1.1;margin:4px 0 14px}
+.bank .ft{display:flex;justify-content:space-between;gap:10px;font-size:13px;opacity:.92}
+.bank .ft b{display:block;font-size:16px}
+.bank.neg{background:linear-gradient(135deg,#a8324a,#d0504f)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.qa button{background:var(--card);border-radius:14px;padding:10px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qa button span{width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:19px;font-weight:700}
+.hrow{display:flex;justify-content:space-between;align-items:baseline}
+.tx .rb{display:block;font-size:11px;color:var(--mute);text-align:right;font-weight:400}
 </style>
 </head>
 <body>
 
-<section id="v-inicio" class="view on">
+<section id="v-inicio" class="view">
   <h1>Finanzas</h1>
   <div class="monthbar"><button id="mPrev" aria-label="Mes anterior">‹</button><strong id="mLbl"></strong><button id="mNext" aria-label="Mes siguiente">›</button></div>
   <div class="card hero" id="hero"></div>
@@ -176,10 +188,19 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-top:8px}
   <div class="card" id="gTop" style="padding:2px 14px"></div>
 </section>
 
-<section id="v-balance" class="view">
-  <h1>Balance</h1>
-  <div class="sub">Tu dinero de hoy y para qué está separado</div>
-  <div class="card hero" id="balHero" style="margin-top:14px"></div>
+<section id="v-balance" class="view on">
+  <div class="sub" id="hello" style="margin-top:6px"></div>
+  <h1>Mi cuenta</h1>
+  <div class="bank" id="bankCard"></div>
+  <div class="qa" id="quick">
+    <button data-q="in"><span class="in">+</span>Ingreso</button>
+    <button data-q="out"><span class="out">−</span>Gasto</button>
+    <button data-q="env"><span class="warn">⇣</span>Apartar</button>
+    <button data-q="adj"><span>✎</span>Ajustar</button>
+  </div>
+  <div class="card hero" id="balHero"></div>
+  <div class="hrow"><h3>Últimos movimientos</h3><button class="link" data-go="movs">Ver todos ›</button></div>
+  <div class="card" id="lastTx" style="padding:2px 14px"></div>
   <h3>Deudas</h3>
   <div class="sub" style="margin-bottom:8px">Lo que debes y lo que te deben</div>
   <div id="debts"></div>
@@ -210,13 +231,13 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-top:8px}
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 </section>
 
-<button class="fab" id="fab" aria-label="Agregar movimiento">+</button>
+<button class="fab" id="fab" aria-label="Agregar movimiento" style="display:none">+</button>
 
 <nav class="tabs"><div class="w">
-  <button data-v="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Resumen</button>
+  <button data-v="balance" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Balance</button>
+  <button data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
   <button data-v="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
   <button data-v="graf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 16l5-6 4 3 7-8"/></svg>Gráficas</button>
-  <button data-v="balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Balance</button>
   <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
 </div></nav>
 
@@ -531,7 +552,18 @@ function renderBalance(){
   const parts=[[Math.max(b.free,0),'var(--acc)'],[b.envs,'var(--warn)'],[b.goals,'var(--in)']];const pt=parts.reduce((a,p)=>a+p[0],0)||1;
   const rw=(c,n,v,cls,extra)=>'<div class="row"><span class="k">'+(c?'<span class="dot" style="background:'+c+'"></span>':'')+n+(extra||'')+'</span><b class="num '+(cls||'')+'">'+fmt(v)+'</b></div>';
   const afterDebts=b.free-b.owe;
-  $('balHero').innerHTML='<div class="lbl">Disponible para gastar</div><div class="big num '+(b.free<0?'out':'')+'">'+fmt(b.free)+'</div>'+
+  const now=new Date(),h=now.getHours(),mk=mkey(now),cm=txOf(mk);
+  $('hello').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+' · '+now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  $('bankCard').className='bank'+(b.free<0?' neg':'');
+  $('bankCard').innerHTML='<div class="lbl">Disponible para gastar</div><div class="big num">'+fmt(b.free)+'</div>'+
+    '<div class="ft"><div>Saldo total<b class="num">'+fmt(b.total)+'</b></div><div style="text-align:right">En '+MESES[now.getMonth()]+'<b class="num">+'+fmt(sum(cm,'in'))+' / −'+fmt(sum(cm,'out'))+'</b></div></div>';
+  // últimos movimientos con saldo después de cada uno (como estado de cuenta)
+  const all=[...data.tx].sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
+  let run=b.total;
+  $('lastTx').innerHTML=all.length?all.slice(0,8).map(x=>{const c=cat(x.cat),after=run;run-=x.type==='in'?x.amt:-x.amt;
+    return '<div class="tx" data-id="'+x.id+'"><div class="ic" style="background:'+c.c+'">'+c.a+'</div><div class="info"><b>'+esc(x.note||c.n.replace('­',''))+'</b><span>'+new Date(x.date+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · '+c.n.replace('­','')+(x.env?' · De: '+esc(envName(x.env)):'')+'</span></div><b class="num '+(x.type==='in'?'in':'')+'">'+(x.type==='in'?'+':'-')+fmt(x.amt)+'<span class="rb">Saldo '+fmt(after)+'</span></b></div>'}).join('')
+    :'<div class="empty" style="padding:18px">Aún no hay movimientos.<br>Toca <b>Ajustar</b> para poner cuánto tienes hoy.</div>';
+  $('balHero').innerHTML='<div class="lbl" style="margin-bottom:4px">¿Cómo está repartido tu dinero?</div>'+
     '<div class="stack">'+parts.map(p=>'<i style="width:'+p[0]/pt*100+'%;background:'+p[1]+'"></i>').join('')+'</div>'+
     '<div class="brk">'+rw('','Dinero total',b.total,'',' <button class="link" id="adjBtn">Ajustar</button>')+
     rw('var(--warn)','En apartados',b.envs)+rw('var(--in)','En metas',b.goals)+
@@ -703,7 +735,7 @@ function render(){renderInicio();renderMovs();renderGraf();renderBalance();rende
 function go(v){
   document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  $('fab').style.display=v==='ajustes'?'none':'block';
+  $('fab').style.display=v==='ajustes'||v==='balance'?'none':'block';
   render();window.scrollTo(0,0);
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -833,7 +865,16 @@ $('pSave').onclick=()=>{let v=num($('pAmt').value);if(!v)return;const left=debtL
   save();closeAll();render();toast(v>=left?(debo?'¡Deuda pagada!':'¡Ya te pagaron todo!'):'Abono guardado')};
 
 // Ajustar saldo
-$('balHero').onclick=e=>{if(e.target.closest('#adjBtn')){$('adjAmt').value='';open('adjModal');setTimeout(()=>$('adjAmt').focus(),80)}};
+const openAdj=()=>{$('adjAmt').value='';open('adjModal');setTimeout(()=>$('adjAmt').focus(),80)};
+$('balHero').onclick=e=>{if(e.target.closest('#adjBtn'))openAdj()};
+$('lastTx').onclick=e=>{const r=e.target.closest('[data-id]');if(r)openTx(r.dataset.id)};
+$('v-balance').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+$('quick').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;const k=q.dataset.q;
+  if(k==='in'||k==='out'){openTx(null);tType=k;tCat=k==='in'?'sueldo':'super';drawTx()}
+  else if(k==='adj')openAdj();
+  else if(data.env.length===1)openAporte(data.env[0],'env');
+  else if(!data.env.length)openEnv(null);
+  else $('envs').scrollIntoView({behavior:'smooth',block:'center'})};
 $('adjSave').onclick=()=>{const raw=$('adjAmt').value.trim();if(!raw)return;const v=(/^-/.test(raw)?-1:1)*num(raw);data.adj=Math.round((v-net(data.tx))*100)/100;save();closeAll();render();toast('Saldo ajustado')};
 
 // Presupuestos
